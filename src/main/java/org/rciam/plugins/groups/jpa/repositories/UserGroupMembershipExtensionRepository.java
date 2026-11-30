@@ -280,13 +280,17 @@ public class UserGroupMembershipExtensionRepository extends GeneralRepository<Us
             session.groups().getGroupsStream(realmModel).forEach(group -> {
                 Integer dateBeforeNotification = group.getFirstAttribute(Utils.expirationNotificationPeriod) != null ? Integer.valueOf(group.getFirstAttribute(Utils.expirationNotificationPeriod)) : realmModel.getAttribute(Utils.expirationNotificationPeriod, 21);
                 //find group membership that expires in less days than dateBeforeNotification (at the end of this week)
-                Stream<UserGroupMembershipExtensionEntity> results = em.createNamedQuery("getExpiredMembershipsByGroup").setParameter("groupId", group.getId()).setParameter("date", LocalDate.now().plusDays(dateBeforeNotification + 6)).getResultStream();
+                List<UserGroupMembershipExtensionEntity> results = em.createNamedQuery("getExpiredMembershipsByGroup").setParameter("groupId", group.getId()).setParameter("date", LocalDate.now().plusDays(dateBeforeNotification + 6)).getResultList();
+                if (!results.isEmpty()) {
+                    logger.debug("Group " + group.getName() + " in realm " + realmModel.getName() + " has " + results.size() + " members that will expire in less than " + dateBeforeNotification + " days");
+                }
                 results.forEach(entity -> {
                     UserModel user = session.users().getUserById(realmModel, entity.getUser().getId());
                     customFreeMarkerEmailTemplateProvider.setUser(user);
                     session.getContext().setRealm(realmModel);
                     try {
                         customFreeMarkerEmailTemplateProvider.sendExpiredGroupMembershipNotification(ModelToRepresentation.buildGroupPath(group), entity.getMembershipExpiresAt().format(Utils.dateFormatter), serverUrl);
+                        logger.debug("Expiration warning notification email sent for user " + user.getUsername() + " in group " + group.getName());
                     } catch (EmailException e) {
                         e.printStackTrace();
                         ServicesLogger.LOGGER.failedToSendEmail(e);
