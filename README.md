@@ -31,10 +31,12 @@ RCIAM Keycloak releases follow the format:
 | 1.7.0                    | 22.0.13-1.17                   |
 | 2.0.0                    | 26.5.5-1.0                     |
 | 2.1.0                    | 26.6.3-1.0                     |
+| 2.2.0                    | 26.6.9-1.5                     |
 
 
 ## General configuration options 
 All web services to be executed needs realm management rights role.
+From Keycloak 26.6.9 / plugin 2.2.0 onward, clients and service accounts that call Admin web services must also have the built-in `kc-admin-api` client scope assigned (as a default or optional scope), the same requirement as for the Admin REST API.
 
 1. You should define realm attributes :
  - 'keycloakUrl' = Keycloak main url
@@ -205,6 +207,7 @@ Moreover, user with this role does not have the rights to execute the following 
 - /account/group-admin/group/{groupId}/role/{name} DELETE
 
 **Admin web services**
+clients and service accounts that call Admin web services must also have the built-in `kc-admin-api` client scope assigned (as a default or optional scope), the same requirement as for the Admin REST API.
 
 | Path                                       | Method  | Description                                                           | Classes                            |
 ---------------------------------------------|---------|-----------------------------------------------------------------------|------------------------------------| 

@@ -12,6 +12,7 @@ import org.keycloak.services.managers.AppAuthManager;
 import org.keycloak.services.managers.AuthenticationManager;
 import org.keycloak.services.managers.RealmManager;
 import org.keycloak.services.resources.admin.AdminAuth;
+import org.keycloak.services.resources.admin.AdminRoot;
 import org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator;
 import org.keycloak.services.resources.admin.fgap.AdminPermissions;
 
@@ -82,10 +83,8 @@ public class AuthenticationHelper {
      */
     public AdminPermissionEvaluator authenticateRealmAdminRequest() {
 
-        AuthenticationManager.AuthResult authResult = authenticateUserRequest();
-        AdminAuth adminAuth = new AdminAuth(realm, authResult.getToken(), authResult.getUser(), authResult.getClient());
-        var realmAuth = AdminPermissions.evaluator(session, realm, adminAuth);
-        return realmAuth;
+        AdminAuth adminAuth = AdminRoot.authenticateRealmAdminRequest(session);
+        return AdminPermissions.evaluator(session, adminAuth.getRealm(), adminAuth);
     }
 
 }

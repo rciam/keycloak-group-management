@@ -5,6 +5,11 @@ All notable changes in keycloak-group-management will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [2.2.0] - 2026-12-02
+
+##  Changed
+- Upgrade to Keycloak 26.6.9
+- Tokens for REST API calls must include the `kc-admin-api` scope and Admin API audience
 
 ## [2.1.10] - 2026-11-30
 
